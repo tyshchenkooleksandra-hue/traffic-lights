@@ -1,17 +1,25 @@
+import SignalBadge from './SignalBadge.jsx';
 import { SIGNAL_LABELS } from '../constants/signals.js';
 import { REQUEST_STATUS } from '../constants/requestStatus.js';
 
 function LoadStatusMessage({ loadStatus, loadError, savedSignal, onRetry }) {
   if (loadStatus === REQUEST_STATUS.LOADING) {
-    return <p>Завантаження даних світлофора…</p>;
+    return (
+      <div role="status" className="alert alert-info">
+        <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+        <span>Завантаження даних світлофора…</span>
+      </div>
+    );
   }
 
   if (loadStatus === REQUEST_STATUS.ERROR) {
     return (
-      <div role="alert" className="server-state-panel__error">
-        <p>Не вдалося завантажити збережений серверний стан.</p>
-        <p className="server-state-panel__details">{loadError}</p>
-        <button type="button" onClick={onRetry}>
+      <div role="alert" className="alert alert-error flex-wrap">
+        <div className="flex flex-1 flex-col gap-1">
+          <span className="font-semibold">Не вдалося завантажити збережений серверний стан.</span>
+          <span className="text-sm break-all">{loadError}</span>
+        </div>
+        <button type="button" className="btn btn-sm" onClick={onRetry}>
           Повторити
         </button>
       </div>
@@ -19,28 +27,34 @@ function LoadStatusMessage({ loadStatus, loadError, savedSignal, onRetry }) {
   }
 
   if (loadStatus === REQUEST_STATUS.SUCCESS) {
-    return <p>Збережений на сервері сигнал: {SIGNAL_LABELS[savedSignal]}</p>;
+    return (
+      <p className="flex flex-wrap items-center gap-2">
+        Збережений на сервері сигнал: <SignalBadge signal={savedSignal} />
+      </p>
+    );
   }
 
   return null;
 }
 
 function SaveStatusMessage({ saveStatus, saveError, savedSignal }) {
-  if (saveStatus === REQUEST_STATUS.LOADING) {
-    return <p>Збереження…</p>;
-  }
-
   if (saveStatus === REQUEST_STATUS.ERROR) {
     return (
-      <div role="alert" className="server-state-panel__error">
-        <p>Збереження не підтверджено сервером.</p>
-        <p className="server-state-panel__details">{saveError}</p>
+      <div role="alert" className="alert alert-error">
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold">Збереження не підтверджено сервером.</span>
+          <span className="text-sm break-all">{saveError}</span>
+        </div>
       </div>
     );
   }
 
   if (saveStatus === REQUEST_STATUS.SUCCESS) {
-    return <p>Сервер підтвердив збереження: {SIGNAL_LABELS[savedSignal]}</p>;
+    return (
+      <div role="status" className="alert alert-success">
+        <span>Сервер підтвердив збереження: {SIGNAL_LABELS[savedSignal]}</span>
+      </div>
+    );
   }
 
   return null;
@@ -55,23 +69,48 @@ function ServerStatePanel({
   onRetry,
   onSave,
 }) {
-  const isSaveDisabled =
-    loadStatus !== REQUEST_STATUS.SUCCESS || saveStatus === REQUEST_STATUS.LOADING;
+  const isLoaded = loadStatus === REQUEST_STATUS.SUCCESS;
+  const isSaving = saveStatus === REQUEST_STATUS.LOADING;
 
   return (
-    <section className="server-state-panel">
-      <LoadStatusMessage
-        loadStatus={loadStatus}
-        loadError={loadError}
-        savedSignal={savedSignal}
-        onRetry={onRetry}
-      />
+    <section className="card bg-base-100 shadow-sm">
+      <div className="card-body gap-4">
+        <h3 className="card-title">Серверний стан</h3>
 
-      <button type="button" onClick={onSave} disabled={isSaveDisabled}>
-        Зберегти поточний сигнал
-      </button>
+        <LoadStatusMessage
+          loadStatus={loadStatus}
+          loadError={loadError}
+          savedSignal={savedSignal}
+          onRetry={onRetry}
+        />
 
-      <SaveStatusMessage saveStatus={saveStatus} saveError={saveError} savedSignal={savedSignal} />
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            className="btn btn-outline self-start"
+            onClick={onSave}
+            disabled={!isLoaded || isSaving}
+            aria-busy={isSaving}
+          >
+            {isSaving && <span className="loading loading-spinner loading-sm" aria-hidden="true" />}
+            {isSaving ? 'Збереження…' : 'Зберегти поточний сигнал'}
+          </button>
+
+          {!isLoaded && (
+            <p className="text-sm text-base-content/70">
+              Збереження недоступне, поки не завантажено серверний стан.
+            </p>
+          )}
+
+          {isSaving && (
+            <p className="text-sm text-base-content/70">
+              Збереження тимчасово недоступне, поки попередній запит не завершено.
+            </p>
+          )}
+        </div>
+
+        <SaveStatusMessage saveStatus={saveStatus} saveError={saveError} savedSignal={savedSignal} />
+      </div>
     </section>
   );
 }

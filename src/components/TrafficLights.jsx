@@ -1,9 +1,14 @@
 import Light from './Light.jsx';
 import { SIGNAL_COLORS } from '../constants/signals.js';
 
+const ORIENTATION_CLASSES = {
+  vertical: 'flex-col',
+  horizontal: 'flex-row',
+};
+
 function TrafficLights({ currentSignal, orientation = 'vertical', isDisabled = false, onSignalSelect }) {
   return (
-    <div className={`traffic-lights traffic-lights--${orientation}`}>
+    <div className={`flex w-fit gap-3 rounded-box bg-neutral p-4 ${ORIENTATION_CLASSES[orientation]}`}>
       {SIGNAL_COLORS.map((color) => (
         <Light
           key={color}

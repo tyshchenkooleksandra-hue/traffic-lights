@@ -5,7 +5,7 @@ function StatsPage() {
   const { clickCounts, totalClicks, currentSignal, orientation, isAutomatic } = useTrafficLights();
 
   return (
-    <div className="page">
+    <div>
       <StatsBar
         clickCounts={clickCounts}
         totalClicks={totalClicks}
