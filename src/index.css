@@ -28,7 +28,6 @@ body {
   border-bottom: 2px solid transparent;
 }
 
-/* NavLink adds the "active" class to the link of the current route */
 .app-nav a.active {
   border-bottom-color: #222;
   font-weight: 600;
@@ -76,7 +75,6 @@ body {
   cursor: default;
 }
 
-/* box-shadow uses currentColor, which Light sets to the signal color */
 .light--active {
   opacity: 1;
   box-shadow: 0 0 20px 4px currentColor;
@@ -117,4 +115,27 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.server-state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.server-state-panel p {
+  margin: 0;
+}
+
+.server-state-panel__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #b00020;
+}
+
+.server-state-panel__details {
+  font-size: 0.875rem;
 }
